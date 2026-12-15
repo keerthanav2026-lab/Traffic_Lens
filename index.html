@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrafficLens — CNN Traffic Sign Recognition Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Dashboard Header -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="#1E3A8A"/>
+            <path d="M20 7L32 28H8L20 7Z" fill="#F8FAFC" stroke="#F59E0B" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="26.5" cy="25.5" r="7.5" fill="#0D9488" fill-opacity="0.92" stroke="#FFFFFF" stroke-width="2"/>
+            <line x1="31.5" y1="30.5" x2="35.5" y2="34.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>TrafficLens</h1>
+            <span class="version-pill">GTSRB 43-Class CNN</span>
+            <span class="sdg-pill">SDG 11.2 · SDG 3.6</span>
+          </div>
+          <p class="brand-sub">“Read the Road, Reduce the Risk” — Model Performance, EDA &amp; Recognition Dashboard</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <button type="button" class="btn-screenshot" id="screenshotToggle" title="Hide outer chrome for clean report screenshots">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+          <span>Report Capture Mode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" aria-label="Dashboard sections">
+      <div class="tab-bar-inner">
+        <button type="button" class="nav-tab active" data-tab="home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button type="button" class="nav-tab" data-tab="performance">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Model Performance
+        </button>
+        <button type="button" class="nav-tab" data-tab="predictor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Live Sign Predictor
+        </button>
+        <button type="button" class="nav-tab" data-tab="eda">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9"/><path d="M21 3v6h-6"/></svg>
+          Dataset &amp; EDA
+        </button>
+        <button type="button" class="nav-tab" data-tab="architecture">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          CNN Architecture &amp; SDG
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Floating Exit Capture Mode Button -->
+  <button type="button" class="exit-capture-btn hidden" id="exitCaptureBtn">
+    Exit Report Capture Mode
+  </button>
+
+  <main class="dashboard-shell">
+    <!-- ========================================================= -->
+    <!-- TAB 0: HOME PAGE                                          -->
+    <!-- ========================================================= -->
+    <section class="tab-view active" id="view-home">
+      <div class="home-hero">
+        <div class="home-hero-copy">
+          <div class="home-pill-row">
+            <span class="home-badge">Deep Learning Traffic Sign Recognition</span>
+            <span class="home-badge teal">SDG 11.2 · SDG 3.6</span>
+          </div>
+          <h2>Read the Road,<br />Reduce the Risk.</h2>
+          <p class="home-lead">
+            <strong>TrafficLens</strong> is a Convolutional Neural Network (CNN) web application trained on the
+            <strong>German Traffic Sign Recognition Benchmark (GTSRB)</strong> to classify 43 road sign categories
+            in real time with confidence scoring and uncertainty alerts.
+          </p>
+
+          <div class="home-cta-row">
+            <button type="button" class="btn-home-primary" data-goto-tab="predictor">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Try Sign Predictor
+            </button>
+            <button type="button" class="btn-home-secondary" data-goto-tab="performance">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              Open Performance Dashboard
+            </button>
+          </div>
+
+          <div class="home-stat-strip">
+            <div class="home-stat">
+              <strong>99.31%</strong>
+              <span>Validation Accuracy</span>
+            </div>
+            <div class="home-stat">
+              <strong>43</strong>
+              <span>GTSRB Sign Classes</span>
+            </div>
+            <div class="home-stat">
+              <strong>39,209</strong>
+              <span>Training Images</span>
+            </div>
+            <div class="home-stat">
+              <strong>~12 ms</strong>
+              <span>Inference Speed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hero Showcase Card -->
+        <div class="home-hero-card">
+          <div class="showcase-head">
+            <span class="showcase-title">Live Recognition Preview</span>
+            <span class="showcase-status">CNN Ready · 0.68M Params</span>
+          </div>
+
+          <div class="showcase-main">
+            <div class="showcase-visual">
+              <img src="assets/signs/14.png" alt="Stop traffic sign sample" />
+              <span class="scan-ring" aria-hidden="true"></span>
+            </div>
+            <div class="showcase-result">
+              <span class="showcase-class">Class #14 · Priority / End</span>
+              <strong>Stop Sign</strong>
+              <div class="showcase-bar-row">
+                <div class="showcase-track"><div class="showcase-fill" style="width: 99.6%"></div></div>
+                <span>99.6%</span>
+              </div>
+              <small>Above 60% confidence threshold</small>
+            </div>
+          </div>
+
+          <div class="showcase-signs-label">Click any benchmark sign below to test immediately:</div>
+          <div class="showcase-signs-row">
+            <button type="button" class="home-sign-chip" data-sign-id="14">
+              <img src="assets/signs/14.png" alt="Stop" />
+              <span>Stop</span>
+            </button>
+            <button type="button" class="home-sign-chip" data-sign-id="2">
+              <img src="assets/signs/2.png" alt="50 km/h" />
+              <span>50 km/h</span>
+            </button>
+            <button type="button" class="home-sign-chip" data-sign-id="13">
+              <img src="assets/signs/13.png" alt="Yield" />
+              <span>Yield</span>
+            </button>
+            <button type="button" class="home-sign-chip" data-sign-id="17">
+              <img src="assets/signs/17.png" alt="No entry" />
+              <span>No entry</span>
+            </button>
+            <button type="button" class="home-sign-chip" data-sign-id="18">
+              <img src="assets/signs/18.png" alt="General caution" />
+              <span>Caution</span>
+            </button>
+            <button type="button" class="home-sign-chip" data-sign-id="40">
+              <img src="assets/signs/40.png" alt="Roundabout" />
+              <span>Roundabout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CNN Workflow Strip -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>How TrafficLens Works</h3>
+            <p>End-to-end convolutional neural network pipeline from uploaded image to confidence-checked prediction</p>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-node">
+            <span class="pipe-step">Step 1</span>
+            <strong>Upload Sign Image</strong>
+            <small>PNG, JPG, WEBP, BMP, PPM</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">Step 2</span>
+            <strong>Preprocess 32×32 RGB</strong>
+            <small>INTER_AREA resize &amp; /255</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">Step 3</span>
+            <strong>CNN Feature Extraction</strong>
+            <small>32 → 64 → 128 Conv2D + BN</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">Step 4</span>
+            <strong>Top-3 Softmax &amp; Alert</strong>
+            <small>Flags predictions &lt; 60%</small>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3 Feature Highlights -->
+      <div class="grid-3">
+        <article class="panel home-feature-card">
+          <div class="feature-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>High Multi-Class Accuracy</h3>
+          <p>Achieves <strong>99.31% validation accuracy</strong> and <strong>99.10% macro F1-score</strong> across 7,842 hold-out GTSRB images at epoch 11.</p>
+        </article>
+
+        <article class="panel home-feature-card">
+          <div class="feature-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3>60% Confidence Guardrail</h3>
+          <p>Displays Top-3 probabilities and flags predictions below <strong>60%</strong> as uncertain, intercepting <strong>59% of validation errors</strong>.</p>
+        </article>
+
+        <article class="panel home-feature-card">
+          <div class="feature-icon teal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <h3>Aligned with SDG 11 &amp; SDG 3</h3>
+          <p>Supports safer urban transport systems (<strong>Target 11.2</strong>) and helps reduce road-traffic injuries and fatalities (<strong>Target 3.6</strong>).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: MODEL PERFORMANCE DASHBOARD                        -->
+    <!-- ========================================================= -->
+    <section class="tab-view" id="view-performance">
+      <div class="section-banner">
+        <div>
+          <h2>TrafficLens — Model Performance Dashboard</h2>
+          <p>CNN Traffic Sign Classifier · GTSRB · 43 Classes · 7,842 Stratified Validation Images · Best Epoch 11 of 12</p>
+        </div>
+        <div class="banner-badges">
+          <span class="badge-chip badge-blue">Adam (lr = 0.001)</span>
+          <span class="badge-chip badge-teal">Batch 64 · 32×32 RGB</span>
+        </div>
+      </div>
+
+      <!-- 6 Primary KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-teal">
+          <span class="kpi-title">Validation Accuracy</span>
+          <strong class="kpi-val">99.31%</strong>
+          <span class="kpi-sub">7,788 / 7,842 correct</span>
+        </article>
+        <article class="kpi-card kpi-blue">
+          <span class="kpi-title">Macro F1-Score</span>
+          <strong class="kpi-val">99.10%</strong>
+          <span class="kpi-sub">P: 99.16% · R: 99.04%</span>
+        </article>
+        <article class="kpi-card kpi-indigo">
+          <span class="kpi-title">Training Accuracy</span>
+          <strong class="kpi-val">98.12%</strong>
+          <span class="kpi-sub">31,367 augmented imgs</span>
+        </article>
+        <article class="kpi-card kpi-amber">
+          <span class="kpi-title">Validation Loss</span>
+          <strong class="kpi-val">0.0273</strong>
+          <span class="kpi-sub">Train loss: 0.0612</span>
+        </article>
+        <article class="kpi-card kpi-slate">
+          <span class="kpi-title">Model Parameters</span>
+          <strong class="kpi-val">0.68 M</strong>
+          <span class="kpi-sub">676,939 total (675,979 train)</span>
+        </article>
+        <article class="kpi-card kpi-emerald">
+          <span class="kpi-title">Inference Time</span>
+          <strong class="kpi-val">~12 ms</strong>
+          <span class="kpi-sub">Per 32×32 sign image</span>
+        </article>
+      </div>
+
+      <!-- Row 1: Learning Curves & Confidence Distribution -->
+      <div class="grid-3">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Accuracy per Epoch (%)</h3>
+              <p>Training vs. 20% validation curve (best at epoch 11)</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot-legend"><i style="background:#EA580C"></i>Train</span>
+              <span class="dot-legend"><i style="background:#1E3A8A"></i>Val</span>
+            </div>
+          </div>
+          <div id="chartAccuracy" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Categorical Cross-Entropy Loss</h3>
+              <p>ReduceLROnPlateau (factor 0.5, patience 3)</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot-legend"><i style="background:#EA580C"></i>Train</span>
+              <span class="dot-legend"><i style="background:#1E3A8A"></i>Val</span>
+            </div>
+          </div>
+          <div id="chartLoss" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Softmax Prediction Confidence</h3>
+              <p>60% threshold catches 32 of 54 errors (59%)</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot-legend"><i style="background:#0D9488"></i>Correct</span>
+              <span class="dot-legend"><i style="background:#DC2626"></i>Wrong</span>
+            </div>
+          </div>
+          <div id="chartConfidence" class="chart-box"></div>
+        </article>
+      </div>
+
+      <!-- Row 2: Error & Category Analysis -->
+      <div class="grid-3">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Accuracy by Sign Category (%)</h3>
+              <p>Performance across the 5 GTSRB sign groups</p>
+            </div>
+          </div>
+          <div id="chartCategoryAcc" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Most Confused Sign Pairs</h3>
+              <p>35 of 54 errors (65%) occur in speed limits</p>
+            </div>
+          </div>
+          <div id="chartConfusedPairs" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Lowest Per-Class Recall (%)</h3>
+              <p>All 43 classes exceed 95% recall</p>
+            </div>
+          </div>
+          <div id="chartLowestRecall" class="chart-box"></div>
+        </article>
+      </div>
+
+      <!-- Row 3: 43x43 Interactive Confusion Matrix & Key Diagnostic Summary -->
+      <div class="grid-2-asymmetric">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>43 × 43 Validation Confusion Matrix (Row-Normalised)</h3>
+              <p>Strong diagonal dominance across 7,842 validation images; hover cells to inspect off-diagonal errors</p>
+            </div>
+            <span class="badge-chip badge-amber" id="cmHoverReadout">Hover any cell to inspect</span>
+          </div>
+          <div id="chartConfusionMatrix" class="cm-wrapper"></div>
+        </article>
+
+        <article class="panel summary-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Diagnostic Insights</h3>
+              <p>Summary of validation behaviour &amp; guardrails</p>
+            </div>
+          </div>
+          <ul class="insight-list">
+            <li>
+              <span class="insight-badge teal">99.31%</span>
+              <div>
+                <strong>High Generalisation</strong>
+                <p>Validation accuracy (99.31%) tracks slightly above training (98.12%) because augmentation &amp; dropout are disabled at inference.</p>
+              </div>
+            </li>
+            <li>
+              <span class="insight-badge amber">65%</span>
+              <div>
+                <strong>Speed-Limit Cluster</strong>
+                <p>35 of 54 total misclassifications involve similar speed-limit digits (e.g., 30 vs 50 km/h: 7 errors; 50 vs 60: 5 errors).</p>
+              </div>
+            </li>
+            <li>
+              <span class="insight-badge red">59%</span>
+              <div>
+                <strong>60% Confidence Guardrail</strong>
+                <p>Only ~1% of predictions fall below 60% confidence, yet that threshold intercepts 32 of 54 errors with a “Not sure” warning.</p>
+              </div>
+            </li>
+            <li>
+              <span class="insight-badge blue">0.68M</span>
+              <div>
+                <strong>Lightweight Edge Footprint</strong>
+                <p>676,939 parameters (~12 ms inference) run smoothly on standard laptops and are suitable for embedded ADAS prototypes.</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: LIVE SIGN PREDICTOR (FIGURES 14 & 15)              -->
+    <!-- ========================================================= -->
+    <section class="tab-view" id="view-predictor">
+      <div class="section-banner">
+        <div>
+          <h2>TrafficLens — Interactive Sign Recognition &amp; Confidence Inspector</h2>
+          <p>Test any GTSRB sign or uploaded image · Resize 32×32 RGB · Normalise [0, 1] · Top-3 Softmax Probabilities &amp; &lt;60% Guardrail</p>
+        </div>
+        <div class="banner-badges">
+          <label class="toggle-control">
+            <input type="checkbox" id="simulateBlurToggle" />
+            <span>Simulate Low-Light / Blur (&lt;60% Warning Demo)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="predictor-grid">
+        <!-- Left: Upload / Sample Selection -->
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>1. Input Sign Image</h3>
+              <p>Drag &amp; drop a traffic sign image or select a GTSRB benchmark sample</p>
+            </div>
+            <span class="badge-chip badge-blue">32×32 RGB Input</span>
+          </div>
+
+          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload traffic sign image">
+            <input type="file" id="fileInput" accept="image/*" hidden />
+            <div class="drop-empty" id="dropEmpty">
+              <div class="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <strong>Drop a road sign photo here</strong>
+              <span>or click to browse (PNG, JPG, WEBP, PPM)</span>
+            </div>
+            <div class="drop-preview hidden" id="dropPreview">
+              <img id="previewImg" alt="Selected sign preview" />
+              <div class="preview-meta">
+                <span class="file-pill" id="previewFileName">sign.png</span>
+                <span class="dim-pill" id="previewDims">32×32 normalized</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="predictor-actions">
+            <button type="button" class="btn-primary" id="runPredictBtn">Analyze &amp; Predict Sign</button>
+            <button type="button" class="btn-secondary" id="clearPredictBtn">Reset</button>
+          </div>
+
+          <div class="sample-strip">
+            <span class="strip-label">Quick GTSRB Test Samples (click to load &amp; predict):</span>
+            <div class="sample-grid" id="quickSampleGrid"></div>
+          </div>
+        </article>
+
+        <!-- Right: Prediction Output & Top-3 Confidence Bars -->
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>2. CNN Prediction Output</h3>
+              <p>Softmax probability distribution across 43 GTSRB classes</p>
+            </div>
+            <span class="status-pill status-ready" id="predStatusPill">Model Ready</span>
+          </div>
+
+          <!-- Low-Confidence Warning Banner -->
+          <div class="warning-banner hidden" id="lowConfBanner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div id="lowConfText">
+              <strong>Low Confidence Warning (&lt;60%):</strong> Prediction uncertain. Do not rely on this output without manual verification.
+            </div>
+          </div>
+
+          <!-- Primary Result Card -->
+          <div class="prediction-hero" id="predictionHero">
+            <img id="resSignImg" src="assets/signs/14.png" alt="Predicted traffic sign" class="res-sign-img" />
+            <div class="res-main">
+              <div class="res-tags">
+                <span class="class-tag" id="resClassId">Class ID #14</span>
+                <span class="cat-tag" id="resCategory">Priority / End</span>
+              </div>
+              <h4 id="resClassName">Stop</h4>
+              <p class="res-note" id="resActionNote">Mandatory full stop before intersection line.</p>
+            </div>
+            <div class="res-conf-box" id="resConfBox">
+              <strong id="resConfidence">99.6%</strong>
+              <span>Confidence</span>
+            </div>
+          </div>
+
+          <!-- Top-3 Confidence Bars -->
+          <div class="top3-block">
+            <div class="top3-header">
+              <h5>Top-3 Softmax Predictions</h5>
+              <span id="resLatency">Inference: 11.4 ms</span>
+            </div>
+            <div class="top3-bars" id="top3Bars"></div>
+          </div>
+
+          <!-- Preprocessing Telemetry -->
+          <div class="telemetry-strip">
+            <div class="tele-item">
+              <span>Input Tensor</span>
+              <strong>(1, 32, 32, 3)</strong>
+            </div>
+            <div class="tele-item">
+              <span>Normalization</span>
+              <strong>pixel / 255.0</strong>
+            </div>
+            <div class="tele-item">
+              <span>Threshold</span>
+              <strong>60.0% Guardrail</strong>
+            </div>
+            <div class="tele-item">
+              <span>Checkpoint</span>
+              <strong>Epoch 11 (model.h5)</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: DATASET & EDA                                      -->
+    <!-- ========================================================= -->
+    <section class="tab-view" id="view-eda">
+      <div class="section-banner">
+        <div>
+          <h2>GTSRB Dataset &amp; Exploratory Data Analysis (EDA)</h2>
+          <p>German Traffic Sign Recognition Benchmark · 39,209 Labelled Images · 43 Classes · 80/20 Stratified Split</p>
+        </div>
+        <div class="banner-badges">
+          <span class="badge-chip badge-blue">Train: 31,367 (80%)</span>
+          <span class="badge-chip badge-teal">Val: 7,842 (20%)</span>
+        </div>
+      </div>
+
+      <!-- Preprocessing Pipeline Diagram -->
+      <article class="panel pipeline-panel">
+        <div class="panel-head">
+          <div>
+            <h3>Data Preprocessing &amp; Augmentation Pipeline (train_model.py)</h3>
+            <p>End-to-end transformation from raw BGR frames to normalized 32×32 tensors</p>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-node">
+            <span class="pipe-step">1</span>
+            <strong>Raw GTSRB Image</strong>
+            <small>15×15 to 250×250 px</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">2</span>
+            <strong>Clean &amp; BGR → RGB</strong>
+            <small>Decode check, 43 folders</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">3</span>
+            <strong>Resize 32×32 &amp; /255</strong>
+            <small>INTER_AREA, [0.0–1.0]</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">4</span>
+            <strong>80/20 Stratified Split</strong>
+            <small>One-hot (43), seed 42</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="pipe-step">5</span>
+            <strong>Train Augmentation</strong>
+            <small>Rot 0.06 · Zoom ±10% · Shift ±8%</small>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 1: Category Donut & 43-Class Distribution -->
+      <div class="grid-eda-top">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Share of Training Images by Category</h3>
+              <p>Total: 39,209 images across 5 semantic groups</p>
+            </div>
+          </div>
+          <div id="chartCategoryDonut" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Class Distribution of GTSRB Training Data (43 Classes)</h3>
+              <p>Imbalance ratio 10.7:1 — Max: Class 2 (2,250) · Min: Classes 0, 19, 37 (210) · Mean: 912</p>
+            </div>
+          </div>
+          <div id="chartClassDist" class="chart-box"></div>
+        </article>
+      </div>
+
+      <!-- Row 2: Image Width, Brightness & Descriptive Stats Table -->
+      <div class="grid-3">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Original Image Width Distribution</h3>
+              <p>Median: 44 px · Mean: 49 px · 24% narrower than 32 px</p>
+            </div>
+          </div>
+          <div id="chartWidthHist" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Brightness Distribution (0–255)</h3>
+              <p>Mean intensity: 77 · 31% very dark (&lt;50) · 6% bright (&gt;150)</p>
+            </div>
+          </div>
+          <div id="chartBrightnessHist" class="chart-box"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Descriptive Statistics (Images / Class)</h3>
+              <p>Right-skewed distribution (mean 911.8 &gt; median 600)</p>
+            </div>
+          </div>
+          <table class="stats-table">
+            <tbody>
+              <tr><td>Total Classes</td><td><strong>43</strong></td></tr>
+              <tr><td>Total Training Images</td><td><strong>39,209</strong></td></tr>
+              <tr><td>Mean / Median per Class</td><td><strong>911.8 / 600</strong></td></tr>
+              <tr><td>Standard Deviation</td><td><strong>695.9</strong></td></tr>
+              <tr><td>Minimum (Classes 0, 19, 37)</td><td><strong>210 images</strong></td></tr>
+              <tr><td>Maximum (Class 2)</td><td><strong>2,250 images</strong></td></tr>
+              <tr><td>Q1 / Q3 Quartiles</td><td><strong>345 / 1,425</strong></td></tr>
+              <tr><td>Imbalance Ratio (Max : Min)</td><td><strong>10.7 : 1</strong></td></tr>
+              <tr><td>Classes &gt; 1,000 / &lt; 400</td><td><strong>17 / 15 classes</strong></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: CNN ARCHITECTURE, SDG IMPACT & 43-SIGN EXPLORER    -->
+    <!-- ========================================================= -->
+    <section class="tab-view" id="view-architecture">
+      <div class="section-banner">
+        <div>
+          <h2>CNN Architecture, SDG Alignment &amp; 43-Class Reference Explorer</h2>
+          <p>TrafficLens_CNN (32 → 64 → 128) · 676,939 Parameters · SDG 11 (Target 11.2) &amp; SDG 3 (Target 3.6)</p>
+        </div>
+        <div class="banner-badges">
+          <span class="badge-chip badge-teal">SDG 11 · Target 11.2</span>
+          <span class="badge-chip badge-blue">SDG 3 · Target 3.6</span>
+        </div>
+      </div>
+
+      <!-- SDG Mapping Flow & Architecture Table -->
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>TrafficLens_CNN Layer Architecture</h3>
+              <p>Sequential Keras CNN · 676,939 total params (675,979 trainable)</p>
+            </div>
+          </div>
+          <table class="arch-table">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Configuration</th>
+                <th>Output Shape</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Input</td><td>32×32 RGB normalized [0, 1]</td><td><code>32×32×3</code></td></tr>
+              <tr><td>Conv2D × 2 + BN</td><td>32 filters, 3×3, same, ReLU</td><td><code>32×32×32</code></td></tr>
+              <tr><td>MaxPool + Dropout</td><td>Pool 2×2, dropout 0.20</td><td><code>16×16×32</code></td></tr>
+              <tr><td>Conv2D × 2 + BN</td><td>64 filters, 3×3, same, ReLU</td><td><code>16×16×64</code></td></tr>
+              <tr><td>MaxPool + Dropout</td><td>Pool 2×2, dropout 0.25</td><td><code>8×8×64</code></td></tr>
+              <tr><td>Conv2D + BN</td><td>128 filters, 3×3, same, ReLU</td><td><code>8×8×128</code></td></tr>
+              <tr><td>MaxPool + Dropout</td><td>Pool 2×2, dropout 0.30</td><td><code>4×4×128</code></td></tr>
+              <tr><td>Flatten</td><td>Feature map to vector</td><td><code>2,048</code></td></tr>
+              <tr><td>Dense + BN + Drop</td><td>256 neurons, ReLU, drop 0.40</td><td><code>256</code></td></tr>
+              <tr><td>Output Dense</td><td>43 neurons, Softmax</td><td><code>43</code></td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>SDG Mapping, Recommendations &amp; Future Scope</h3>
+              <p>Contribution to sustainable transport and road-traffic safety</p>
+            </div>
+          </div>
+
+          <div class="sdg-flow">
+            <div class="sdg-box">
+              <strong>SDG 11</strong>
+              <span>Sustainable Cities &amp; Communities</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="sdg-box">
+              <strong>Target 11.2</strong>
+              <span>Safe, accessible transport systems</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="sdg-box active">
+              <strong>TrafficLens</strong>
+              <span>99.31% CNN sign recognition</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="sdg-box">
+              <strong>SDG 3.6</strong>
+              <span>Reduce road deaths &amp; injuries</span>
+            </div>
+          </div>
+
+          <div class="rec-columns">
+            <div class="rec-card">
+              <h4>Key Limitations</h4>
+              <ul>
+                <li>Classifies single cropped signs (no full-scene YOLO/SSD detector yet).</li>
+                <li>Trained on German GTSRB signs; requires regional retraining (e.g. Indian signs).</li>
+                <li>32×32 resolution blurs tiny digits; random split may include same physical sign track.</li>
+              </ul>
+            </div>
+            <div class="rec-card">
+              <h4>Future Roadmap</h4>
+              <ul>
+                <li>Integrate YOLO/SSD object detection for dashcam &amp; live road video.</li>
+                <li>Evaluate MobileNet / ResNet transfer learning &amp; Grad-CAM heatmaps.</li>
+                <li>Convert to TensorFlow Lite for mobile &amp; Raspberry Pi edge deployment.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 43-Class Traffic Sign Explorer -->
+      <article class="panel explorer-panel">
+        <div class="panel-head">
+          <div>
+            <h3>43-Class GTSRB Traffic Sign Explorer</h3>
+            <p>Search or filter all 43 classes — click any sign to test it in the Live Sign Predictor</p>
+          </div>
+          <div class="explorer-controls">
+            <input type="text" id="signSearch" class="search-input" placeholder="Search sign name or ID (e.g. Stop, 14, Speed)..." />
+            <div class="cat-filter-row" id="catFilters">
+              <button type="button" class="filter-btn active" data-cat="all">All (43)</button>
+              <button type="button" class="filter-btn" data-cat="Speed limit">Speed limit</button>
+              <button type="button" class="filter-btn" data-cat="Danger / warning">Warning</button>
+              <button type="button" class="filter-btn" data-cat="Other prohibitory">Prohibitory</button>
+              <button type="button" class="filter-btn" data-cat="Mandatory">Mandatory</button>
+              <button type="button" class="filter-btn" data-cat="Priority / end">Priority / End</button>
+            </div>
+          </div>
+        </div>
+        <div class="explorer-grid" id="explorerGrid"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
